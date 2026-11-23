@@ -7,14 +7,17 @@ import java.util.List;
 import java.util.Scanner;
 
 public class ScannerMapReader implements MapReaderInterface {
-    private final Scanner scanner;
+    private Scanner scanner;
 
-    public ScannerMapReader(Scanner scanner) {
+    public void setScanner(Scanner scanner){
         this.scanner = scanner;
     }
 
     @Override
     public List<String> readMap() throws MapReaderException {
+        if(scanner == null){
+            throw new MapReaderException("Scanner is null!");
+        }
         scanner.useDelimiter("\\n");
         List<String> result = new ArrayList<>();
         while (scanner.hasNext()) {

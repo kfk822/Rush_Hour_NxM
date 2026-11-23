@@ -16,6 +16,14 @@ public class ConsolePrinter {
         System.out.println("(2) Quit the game.");
     }
 
+    public void printMapChoices(){
+        System.out.println("Which difficulty do you want to play on?");
+        System.out.println("(1) Easy.");
+        System.out.println("(2) Normal");
+        System.out.println("(3) Hard");
+        System.out.println("(4) Challenging");
+    }
+
     public void printMessage(String message) {
         System.out.println(message);
     }

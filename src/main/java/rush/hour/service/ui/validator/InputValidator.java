@@ -1,7 +1,9 @@
 package rush.hour.service.ui.validator;
 
-import rush.hour.model.Choice;
+import rush.hour.model.BeforeGameChoice;
+import rush.hour.model.InGameChoice;
 import rush.hour.model.InputType;
+import rush.hour.model.MapTypes;
 
 public class InputValidator {
 
@@ -20,6 +22,9 @@ public class InputValidator {
             case IN_GAME_CHOICE -> {
                 return isInGameChoice(input) || isValidMoveFormat(input);
             }
+            case MAP_TYPE -> {
+                return  isMapType(input);
+            }
             default -> {
                 return false;
             }
@@ -28,15 +33,15 @@ public class InputValidator {
     }
 
     private boolean isBeforeGameChoice(String input) {
-        return input.equals(Choice.PLAY.getValue()) ||
-                input.equals(Choice.LOAD_GAME.getValue()) ||
-                input.equals(Choice.SHOW_LEADERBOARD.getValue()) ||
-                input.equals(Choice.QUIT_PROGRAM.getValue());
+        return input.equals(BeforeGameChoice.PLAY.getValue()) ||
+                input.equals(BeforeGameChoice.LOAD_GAME.getValue()) ||
+                input.equals(BeforeGameChoice.SHOW_LEADERBOARD.getValue()) ||
+                input.equals(BeforeGameChoice.QUIT_PROGRAM.getValue());
     }
 
     private boolean isInGameChoice(String input) {
-        return input.equals(Choice.SAVE_AND_QUIT_GAME.getValue()) ||
-                input.equals(Choice.QUIT_GAME.getValue());
+        return input.equals(InGameChoice.SAVE_AND_QUIT_GAME.getValue()) ||
+                input.equals(InGameChoice.QUIT_GAME.getValue());
     }
 
     private boolean isValidMoveFormat(String input) {
@@ -60,5 +65,12 @@ public class InputValidator {
         }
 
         return false;
+    }
+
+    private boolean isMapType(String input){
+        return MapTypes.EASY.getIdString().equals(input) ||
+                MapTypes.NORMAL.getIdString().equals(input) ||
+                MapTypes.HARD.getIdString().equals(input) ||
+                MapTypes.CHALLENGING.getIdString().equals(input);
     }
 }

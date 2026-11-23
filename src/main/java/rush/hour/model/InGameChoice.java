@@ -1,16 +1,11 @@
 package rush.hour.model;
 
-public enum Choice {
-    PLAY(1),
-    LOAD_GAME(2),
-    SHOW_LEADERBOARD(3),
-    QUIT_PROGRAM(4),
+public enum InGameChoice {
     SAVE_AND_QUIT_GAME(1),
     QUIT_GAME(2);
-
     private final int choice;
 
-    Choice(int choice){
+    InGameChoice(int choice){
         this.choice = choice;
     }
 

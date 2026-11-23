@@ -20,7 +20,8 @@ class ScannerMapReaderTest {
     void testReadMapShouldReturnLinesWhenInputIsValid() throws MapReaderException {
         String fakeMapContent = "########\n#..pP..#\n########";
         Scanner scanner = new Scanner(fakeMapContent);
-        scannerMapReader = new ScannerMapReader(scanner);
+        scannerMapReader = new ScannerMapReader();
+        scannerMapReader.setScanner(scanner);
 
         List<String> result = scannerMapReader.readMap();
 
@@ -35,7 +36,9 @@ class ScannerMapReaderTest {
     @DisplayName("Should throw MapReaderException when input scanner contains no content")
     void testReadMapShouldThrowMapReaderExceptionWhenInputIsEmpty() {
         Scanner emptyScanner = new Scanner("");
-        scannerMapReader = new ScannerMapReader(emptyScanner);
+        scannerMapReader = new ScannerMapReader();
+        scannerMapReader.setScanner(emptyScanner);
+
 
         assertThrows(MapReaderException.class, () -> scannerMapReader.readMap());
     }

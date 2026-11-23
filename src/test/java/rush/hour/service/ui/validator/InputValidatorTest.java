@@ -2,8 +2,10 @@ package rush.hour.service.ui.validator;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import rush.hour.model.Choice;
+import rush.hour.model.BeforeGameChoice;
+import rush.hour.model.InGameChoice;
 import rush.hour.model.InputType;
+import rush.hour.model.MapTypes;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -53,10 +55,10 @@ class InputValidatorTest {
 
     @Test
     void testIsValidInputShouldReturnTrueWhenBeforeGameChoiceIsValid() {
-        assertTrue(inputValidator.isValidInput(Choice.PLAY.getValue(), InputType.BEFORE_GAME_CHOICE));
-        assertTrue(inputValidator.isValidInput(Choice.LOAD_GAME.getValue(), InputType.BEFORE_GAME_CHOICE));
-        assertTrue(inputValidator.isValidInput(Choice.SHOW_LEADERBOARD.getValue(), InputType.BEFORE_GAME_CHOICE));
-        assertTrue(inputValidator.isValidInput(Choice.QUIT_PROGRAM.getValue(), InputType.BEFORE_GAME_CHOICE));
+        assertTrue(inputValidator.isValidInput(BeforeGameChoice.PLAY.getValue(), InputType.BEFORE_GAME_CHOICE));
+        assertTrue(inputValidator.isValidInput(BeforeGameChoice.LOAD_GAME.getValue(), InputType.BEFORE_GAME_CHOICE));
+        assertTrue(inputValidator.isValidInput(BeforeGameChoice.SHOW_LEADERBOARD.getValue(), InputType.BEFORE_GAME_CHOICE));
+        assertTrue(inputValidator.isValidInput(BeforeGameChoice.QUIT_PROGRAM.getValue(), InputType.BEFORE_GAME_CHOICE));
     }
 
     @Test
@@ -69,8 +71,8 @@ class InputValidatorTest {
 
     @Test
     void testIsValidInputShouldReturnTrueWhenInGameChoiceIsValidMenuOption() {
-        assertTrue(inputValidator.isValidInput(Choice.SAVE_AND_QUIT_GAME.getValue(), InputType.IN_GAME_CHOICE));
-        assertTrue(inputValidator.isValidInput(Choice.QUIT_GAME.getValue(), InputType.IN_GAME_CHOICE));
+        assertTrue(inputValidator.isValidInput(InGameChoice.SAVE_AND_QUIT_GAME.getValue(), InputType.IN_GAME_CHOICE));
+        assertTrue(inputValidator.isValidInput(InGameChoice.QUIT_GAME.getValue(), InputType.IN_GAME_CHOICE));
     }
 
     @Test
@@ -93,5 +95,21 @@ class InputValidatorTest {
         assertFalse(inputValidator.isValidInput("a1->{3", InputType.IN_GAME_CHOICE));
         assertFalse(inputValidator.isValidInput("a->b", InputType.IN_GAME_CHOICE));
         assertFalse(inputValidator.isValidInput("a1->bb", InputType.IN_GAME_CHOICE));
+    }
+
+    @Test
+    void testIsValidInputShouldReturnTrueWhenMapTypeIsValid() {
+        assertTrue(inputValidator.isValidInput(MapTypes.EASY.getIdString(), InputType.MAP_TYPE));
+        assertTrue(inputValidator.isValidInput(MapTypes.NORMAL.getIdString(), InputType.MAP_TYPE));
+        assertTrue(inputValidator.isValidInput(MapTypes.HARD.getIdString(), InputType.MAP_TYPE));
+        assertTrue(inputValidator.isValidInput(MapTypes.CHALLENGING.getIdString(), InputType.MAP_TYPE));
+    }
+
+    @Test
+    void testIsValidInputShouldReturnFalseWhenMapTypeIsInvalid() {
+        assertFalse(inputValidator.isValidInput("", InputType.MAP_TYPE));
+        assertFalse(inputValidator.isValidInput("0", InputType.MAP_TYPE));
+        assertFalse(inputValidator.isValidInput("5", InputType.MAP_TYPE));
+        assertFalse(inputValidator.isValidInput("EASY", InputType.MAP_TYPE));
     }
 }

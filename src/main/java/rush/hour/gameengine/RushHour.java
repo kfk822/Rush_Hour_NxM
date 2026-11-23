@@ -1,5 +1,6 @@
 package rush.hour.gameengine;
 
+import rush.hour.Main;
 import rush.hour.config.GameConfig;
 import rush.hour.event.GameEvent;
 import rush.hour.event.GameEventPublisher;
@@ -22,6 +23,8 @@ import rush.hour.service.ui.printer.ConsolePrinter;
 import rush.hour.service.ui.reader.ScannerConsoleReader;
 import rush.hour.service.ui.validator.InputValidator;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
@@ -36,7 +39,6 @@ public class RushHour implements Game {
     private GameEventPublisher publisher;
     private ErrorCounter errorCounter;
 
-    private Scanner mapScanner;
     private ScannerMapReader scannerMapReader;
 
     private MapPrinter mapPrinter;
@@ -71,6 +73,7 @@ public class RushHour implements Game {
         initPublisher();
         initGameCore();
         initIO();
+        initBaseMap();
         initEnemy();
 
         initDatabase();
@@ -78,12 +81,9 @@ public class RushHour implements Game {
             return;
         }
 
-        initMap();
-        if (!isRunning) {
-            return;
-        }
 
         welcome();
+        initMap();
         getUserName();
     }
 
@@ -104,11 +104,11 @@ public class RushHour implements Game {
     @Override
     public void update() {
         if (gameState.getState() == State.IN_GAME) {
-            if (moveChoice.equals(Choice.SAVE_AND_QUIT_GAME.getValue())) {
+            if (moveChoice.equals(InGameChoice.SAVE_AND_QUIT_GAME.getValue())) {
                 aiTurn = null;
                 playerTurn = null;
                 saveGame();
-            } else if (moveChoice.equals(Choice.QUIT_GAME.toString())) {
+            } else if (moveChoice.equals(InGameChoice.QUIT_GAME.getValue())) {
                 aiTurn = null;
                 playerTurn = null;
                 leaveGame();
@@ -140,7 +140,6 @@ public class RushHour implements Game {
     public void terminate() {
         log(GameEventType.DEBUG, "Terminating.");
         log(GameEventType.DEBUG, "Error count: " + errorCounter.getErrorCount());
-        mapScanner.close();
         consoleScanner.close();
         if (databaseManager != null) {
             databaseManager.close();
@@ -188,8 +187,7 @@ public class RushHour implements Game {
         inputValidator = new InputValidator();
         jsonMapLoader = new JSONMapLoader();
         jsonMapSaver = new JSONMapSaver();
-        mapScanner = new Scanner(config.getBaseMap());
-        scannerMapReader = new ScannerMapReader(mapScanner);
+        scannerMapReader = new ScannerMapReader();
     }
 
     private void initEnemy() {
@@ -197,24 +195,14 @@ public class RushHour implements Game {
         enemyAI = new EnemyAI(random);
     }
 
-    private void initMap() {
+    private void initBaseMap() {
         winDetector = new WinDetector();
         moveMaker = new MoveMaker();
         movementValidator = new MovementValidator();
-        try {
-            log(GameEventType.DEBUG, "Reading default map.");
-            List<String> rawMap = scannerMapReader.readMap();
+        mapParser = new MapParser(config.getNumberOfRows() + config.getWallSize(),
+                config.getNumberOfColumns() + config.getWallSize());
+        map = config.getBaseMap();
 
-            log(GameEventType.DEBUG, "Parsing default map.");
-            mapParser = new MapParser(config.getNumberOfRows() + config.getWallSize(),
-                    config.getNumberOfColumns() + config.getWallSize());
-            map = mapParser.parseMap(rawMap);
-            log(GameEventType.INFO, "Default map loaded.");
-
-        } catch (MapReaderException | IllegalStateException | IllegalArgumentException e) {
-            log(GameEventType.ERROR, e.getMessage());
-            isRunning = false;
-        }
     }
 
     private void welcome() {
@@ -248,11 +236,11 @@ public class RushHour implements Game {
             input = scannerConsoleReader.read();
         } while (!inputValidator.isValidInput(input, InputType.BEFORE_GAME_CHOICE));
 
-        if (input.equals(Choice.PLAY.getValue())) {
+        if (input.equals(BeforeGameChoice.PLAY.getValue())) {
             startGame();
-        } else if (input.equals(Choice.LOAD_GAME.getValue())) {
+        } else if (input.equals(BeforeGameChoice.LOAD_GAME.getValue())) {
             loadGame();
-        } else if (input.equals(Choice.SHOW_LEADERBOARD.getValue())) {
+        } else if (input.equals(BeforeGameChoice.SHOW_LEADERBOARD.getValue())) {
             printLeaderboard();
 
         } else {
@@ -409,5 +397,41 @@ public class RushHour implements Game {
         log(GameEventType.DEBUG, "Printing map.");
         mapPrinter.printMap(map);
         consolePrinter.printMessage("-----------------------------------------");
+    }
+
+    private void initMap() {
+        String input;
+        do {
+            consolePrinter.printMapChoices();
+            input = scannerConsoleReader.read();
+        } while (!inputValidator.isValidInput(input, InputType.MAP_TYPE));
+
+        int choice = Integer.parseInt(input);
+
+        String path = "map/" + getMapType(choice) + ".txt";
+        try (InputStream inputStream = Main.class.getClassLoader().getResourceAsStream(path)) {
+            if (inputStream == null) {
+                throw new MapReaderException("Map file not found: " + path);
+            }
+            try (Scanner scanner = new Scanner(inputStream)) {
+                scannerMapReader.setScanner(scanner);
+                List<String> rawMap = scannerMapReader.readMap();
+
+                log(GameEventType.DEBUG, "Parsing map.");
+                map = mapParser.parseMap(rawMap);
+                log(GameEventType.INFO, "Map loaded: " + path);
+            }
+        } catch (MapReaderException | IOException | IllegalStateException | IllegalArgumentException e) {
+            log(GameEventType.WARN, "Failed to load selected map, using default map!");
+        }
+    }
+
+    private String getMapType(int mapValue) {
+        for (MapTypes mapType : MapTypes.values()) {
+            if (mapType.getId() == mapValue) {
+                return mapType.toString();
+            }
+        }
+        return null;
     }
 }
