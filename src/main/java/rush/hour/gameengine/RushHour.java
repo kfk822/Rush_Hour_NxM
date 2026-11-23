@@ -1,6 +1,5 @@
 package rush.hour.gameengine;
 
-import rush.hour.Main;
 import rush.hour.config.GameConfig;
 import rush.hour.event.GameEvent;
 import rush.hour.event.GameEventPublisher;
@@ -189,7 +188,7 @@ public class RushHour implements Game {
         inputValidator = new InputValidator();
         jsonMapLoader = new JSONMapLoader();
         jsonMapSaver = new JSONMapSaver();
-        mapScanner = new Scanner(Main.class.getClassLoader().getResourceAsStream(config.getBaseMapPath()));
+        mapScanner = new Scanner(config.getBaseMap());
         scannerMapReader = new ScannerMapReader(mapScanner);
     }
 

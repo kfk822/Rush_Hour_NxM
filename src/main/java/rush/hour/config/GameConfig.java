@@ -8,7 +8,16 @@ public final class GameConfig {
     private final int numberOfRows = 6;
     private final int numberOfColumns = 12;
     private final int wallSize = 2;
-    private final String baseMapPath = "map/map.txt";
+    private final String baseMap = """
+            ##############
+            #.hH.v......v#
+            #....v.v.hhHV#
+            #.pP.V.V.....E
+            X.....v.v.aA.#
+            #vhhH.V.v....#
+            #V......V.hH.#
+            ##############
+            """;
 
     private GameConfig() {
 
@@ -30,7 +39,7 @@ public final class GameConfig {
         return wallSize;
     }
 
-    public String getBaseMapPath() {
-        return baseMapPath;
+    public String getBaseMap() {
+        return baseMap;
     }
 }
