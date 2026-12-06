@@ -5,10 +5,11 @@ public class GameEngine {
 
     public GameEngine(Game game){
         this.game = game;
+        game.init();
     }
 
     public void run(){
-        game.init();
+
 
         while (game.getIsRunning()){
             game.processInput();
@@ -17,7 +18,9 @@ public class GameEngine {
 
             game.render();
         }
+    }
 
+    public void terminate(){
         game.terminate();
     }
 }

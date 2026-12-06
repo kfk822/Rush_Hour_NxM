@@ -10,5 +10,6 @@ public class Main {
         GameEngine gameEngine = new GameEngine(rushHour);
 
         gameEngine.run();
+        gameEngine.terminate();
     }
 }
